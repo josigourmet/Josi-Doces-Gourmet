@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Painel Josi Doces</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fdf5e6;color:#3e2723}
+  header{background:#5d4037;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .box{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  h3{margin:0 0 10px;color:#5d4037}
+  input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #d7ccc8;border-radius:8px;font-size:15px;box-sizing:border-box}
+  label{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  button{background:#5d4037;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700;margin:2px}
+  .verde{background:#2e7d32}.perigo{background:#c0392b}.cinza{background:#8d6e63}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #efebe9;padding:10px 0;flex-wrap:wrap}
+  .item small{display:block;color:#8d6e63}
+  .off{opacity:.45}
+  .aviso{color:#2e7d32;font-weight:700;min-height:20px}
+  .erro{color:#c0392b;font-weight:700;min-height:20px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<header><b>🍰 Painel Josi Doces</b><button id="btnSair" class="cinza hide">Sair</button></header>
+<main>
+  <div id="login" class="box">
+    <h3>Entrar</h3>
+    <input type="email" id="email" placeholder="E-mail">
+    <input type="password" id="senha" placeholder="Senha">
+    <button id="btnEntrar">Entrar</button>
+    <p class="erro" id="erroLogin"></p>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="box">
+      <h3>Atendimento (site de pedidos)</h3>
+      <label><input type="checkbox" id="atendAtivo"> Bloquear novos pedidos</label>
+      <input type="text" id="atendMsg" placeholder="Mensagem exibida ao cliente">
+      <button id="btnAtend">Salvar atendimento</button>
+    </div>
+
+    <div class="box">
+      <h3>Aviso no topo do site</h3>
+      <label><input type="checkbox" id="avAtivo"> Mostrar aviso</label>
+      <input type="text" id="avTexto" placeholder="Ex: Feriado: entregas só até dia 15">
+      <button id="btnAviso">Salvar aviso</button>
+    </div>
+
+    <div class="box">
+      <h3>Faixa dourada do topo</h3>
+      <label><input type="checkbox" id="faixaAtiva"> Mostrar faixa</label>
+      <input type="text" id="faixaTexto" placeholder="Ex: PROMOÇÃO: Ganhe 5% de desconto + frete grátis!">
+      <button id="btnFaixa">Salvar faixa</button>
+      <p style="font-size:12px;color:#8d6e63;margin:6px 0 0">Deixe o texto vazio para voltar ao texto automático das regras de frete e desconto.</p>
+    </div>
+
+    <div class="box">
+      <h3>Frete e desconto automático</h3>
+      <input type="number" id="rFrete" step="0.01" min="0" placeholder="Frete grátis a partir de (R$)">
+      <input type="number" id="rDescPct" step="0.1" min="0" placeholder="Desconto automático (%) — 0 para desligar">
+      <input type="number" id="rDescMin" step="0.01" min="0" placeholder="Desconto automático a partir de (R$)">
+      <button id="btnRegras">Salvar regras</button>
+    </div>
+
+    <div class="box">
+      <h3>Foto da confeiteira (início do site)</h3>
+      <p style="font-size:12px;color:#8d6e63;margin:0 0 8px">É a foto grande que aparece no topo do site, ao lado do texto de boas-vindas.</p>
+      <img id="confPrev" alt="" class="hide" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:10px">
+      <label style="font-size:13px">Escolher foto do celular</label>
+      <input type="file" id="confFoto" accept="image/*">
+      <input type="text" id="confLink" placeholder="ou cole o link da foto (https://...)">
+      <button id="btnConf" class="verde">Salvar foto</button>
+      <button id="btnConfPadrao" class="cinza">Voltar à foto padrão</button>
+    </div>
+
+    <div class="box">
+      <h3>Cupons</h3>
+      <input type="text" id="cCod" placeholder="Código (ex: BEMVINDO10)">
+      <input type="number" id="cPct" step="0.1" min="0" placeholder="Desconto (%)">
+      <select id="cProd" style="width:100%;padding:10px;margin:4px 0 10px;border:1px solid #d7ccc8;border-radius:8px;font-size:15px"><option value="">Todos os produtos</option></select>
+      <button id="btnCupom">Criar cupom</button>
+      <div id="listaCupons"></div>
+    </div>
+
+    <div class="box">
+      <h3>Promoção em destaque (banner)</h3>
+      <label><input type="checkbox" id="promoAtiva"> Mostrar promoção</label>
+      <input type="text" id="promoNome" placeholder="Nome do produto (ex: COMBO: Bolo + Torta)">
+      <input type="number" id="promoPreco" step="0.01" min="0" placeholder="Preço (ex: 22.90)">
+      <input type="text" id="promoBotao" placeholder="Texto do botão">
+      <input type="text" id="promoImg" placeholder="Link da imagem (https://...)">
+      <button id="btnPromo">Salvar promoção</button>
+    </div>
+
+    <div class="box">
+      <h3>Produtos</h3>
+      <input type="text" id="pNome" placeholder="Nome do produto">
+      <input type="number" id="pPreco" step="0.01" min="0" placeholder="Preço (ex: 10.00)">
+      <input type="number" id="pPromo" step="0.01" min="0" placeholder="Preço promocional (opcional)">
+      <label style="font-size:13px">Foto do produto (opcional)</label>
+      <input type="file" id="pFoto" accept="image/*">
+      <input type="text" id="pFotoLink" placeholder="ou cole o link da foto (https://...)">
+      <input type="number" id="pComboQtd" min="0" step="1" placeholder="Combo: nº de unidades (vazio = não é combo)">
+      <label><input type="checkbox" id="pSelo"> Selo "MAIS VENDIDO" (só para combo)</label>
+      <input type="text" id="pPacotes" placeholder="Pacotes: quantidade:preço (ex: 10:9, 100:85) — opcional">
+      <input type="text" id="pSabores" placeholder="Sabores separados por vírgula (vazio se não tiver)">
+      <label><input type="checkbox" id="pQtdSabor"> Cliente escolhe a quantidade de cada sabor (ex.: docinhos)</label>
+      <label><input type="checkbox" id="pAPartir"> Mostrar "A partir de" antes do preço</label>
+      <p style="font-size:12px;color:#8d6e63;margin:0 0 8px">Para cada açaí, cadastre com nome começando por <b>Açaí</b>, por exemplo <b>Açaí Copo 400 ml</b> ou <b>Açaí morango</b>. Os adicionais continuam fixos no site.</p>
+      <button id="btnAddProd">Adicionar produto</button>
+      <div id="lista"></div>
+      <button id="btnSeed" class="verde">Importar cardápio atual do site</button>
+    </div>
+    <div class="box">
+      <h3>Adicionais do açaí</h3>
+      <p style="font-size:12px;color:#8d6e63;margin:0 0 8px">Separe os itens por vírgula. Ex: Banana, Morango, Uva verde. Para adicionar frutas, complementos ou cremes, edite o grupo ou crie um novo.</p>
+      <div id="listaAdicionais"></div>
+      <input type="text" id="gTitulo" placeholder="Nome do grupo (ex: 🍓 Caldas)">
+      <input type="text" id="gItens" placeholder="Itens separados por vírgula">
+      <button id="btnGrupo">Adicionar grupo</button>
+      <button id="btnSeedAd" class="verde">Importar adicionais padrão</button>
+    </div>
+    <div class="box">
+      <h3>Horário de atendimento</h3>
+      <p style="font-size:12px;color:#8d6e63;margin:0 0 8px">Pedidos só são aceitos dentro destes horários, em cada dia. Desmarque o dia para fechar.</p>
+      <div id="listaHorarios"></div>
+      <button id="btnHorarios">Salvar horários</button>
+    </div>
+    <div class="box">
+      <h3>Comentários de clientes (início do site)</h3>
+      <p style="font-size:12px;color:#8d6e63;margin:0 0 8px">Enquanto não houver comentários, o site mostra as fotos de Nossas Delícias.</p>
+      <input type="text" id="dNome" placeholder="Nome do cliente (ex: Maria S.)">
+      <input type="text" id="dTexto" placeholder="Comentário (opcional se enviar print)">
+      <label style="font-size:13px">Print do comentário (opcional)</label>
+      <input type="file" id="dFoto" accept="image/*">
+      <button id="btnDepo">Adicionar comentário</button>
+      <div id="listaDepo"></div>
+    </div>
+    <p id="aviso"></p>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, push, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCHzkyYek4fV7fs_1f6FTA9o4o3ikJuhs0",
+  authDomain: "josigourmet-af3ff.firebaseapp.com",
+  databaseURL: "https://josigourmet-af3ff-default-rtdb.firebaseio.com",
+  projectId: "josigourmet-af3ff"
+});
+const auth = getAuth(app);
+const db = getDatabase(app);
+const $ = id => document.getElementById(id);
+const dinheiro = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+
+function msg(texto, erro = false) {
+  const el = $('aviso');
+  el.textContent = texto;
+  el.className = erro ? 'erro' : 'aviso';
+  setTimeout(() => { if (el.textContent === texto) el.textContent = ''; }, 3500);
+}
+function salvar(promessa, ok) {
+  return promessa.then(() => msg(ok)).catch(e => msg('Erro ao salvar: ' + e.message, true));
+}
+function botao(texto, classe, fn) {
+  const b = document.createElement('button');
+  b.textContent = texto;
+  b.className = classe;
+  b.onclick = fn;
+  return b;
+}
+
+// ---------- Login ----------
+let iniciado = false;
+$('btnEntrar').onclick = async () => {
+  $('erroLogin').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('senha').value); }
+  catch (e) {
+    const motivos = {
+      'auth/invalid-credential': 'E-mail ou senha não conferem. Confira se o usuário existe em Authentication → Users.',
+      'auth/user-not-found': 'Não existe usuário com este e-mail no Firebase.',
+      'auth/wrong-password': 'Senha incorreta.',
+      'auth/invalid-email': 'O e-mail está em formato inválido.',
+      'auth/operation-not-allowed': 'O login por e-mail e senha não está ativado no Firebase (Authentication → Sign-in method).',
+      'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
+      'auth/network-request-failed': 'Sem conexão. Verifique a internet e tente de novo.'
+    };
+    $('erroLogin').textContent = (motivos[e.code] || 'Erro ao entrar') + ' [' + (e.code || e.message) + ']';
+  }
+};
+$('btnSair').onclick = () => signOut(auth);
+onAuthStateChanged(auth, user => {
+  $('login').classList.toggle('hide', !!user);
+  $('app').classList.toggle('hide', !user);
+  $('btnSair').classList.toggle('hide', !user);
+  if (user && !iniciado) { iniciado = true; iniciar(); }
+});
+
+// ---------- Leitura em tempo real ----------
+function iniciar() {
+  onValue(ref(db, 'config/atendimento'), s => {
+    const d = s.val() || {};
+    $('atendAtivo').checked = !!d.ativo;
+    $('atendMsg').value = d.mensagem || '';
+  });
+  onValue(ref(db, 'config/aviso'), s => {
+    const d = s.val() || {};
+    $('avAtivo').checked = !!d.ativo;
+    $('avTexto').value = d.texto || '';
+  });
+  onValue(ref(db, 'config/faixa'), s => {
+    const d = s.val() || {};
+    $('faixaAtiva').checked = d.ativa !== false;
+    $('faixaTexto').value = d.texto || '';
+  });
+  onValue(ref(db, 'config/regras'), s => {
+    const d = s.val() || {};
+    $('rFrete').value = d.freteGratisMin ?? '';
+    $('rDescPct').value = d.descontoPct ?? '';
+    $('rDescMin').value = d.descontoMinimo ?? '';
+  });
+  onValue(ref(db, 'config/confeiteira'), s => {
+    const d = s.val() || {};
+    const prev = $('confPrev');
+    if (d.imagem) { prev.src = d.imagem; prev.classList.remove('hide'); }
+    else { prev.removeAttribute('src'); prev.classList.add('hide'); }
+  });
+  onValue(ref(db, 'config/cupons'), s => desenharCupons(s.val() || {}));
+  onValue(ref(db, 'config/promocao'), s => {
+    const d = s.val() || {};
+    $('promoAtiva').checked = !!d.ativa;
+    $('promoNome').value = d.nomeProduto || '';
+    $('promoPreco').value = d.preco ?? '';
+    $('promoBotao').value = d.textoBotao || '';
+    $('promoImg').value = d.imagemUrl || '';
+  });
+  onValue(ref(db, 'config/adicionais'), s => desenharAdicionais(s.val() || {}));
+  onValue(ref(db, 'config/horarios'), s => desenharHorarios(s.val() || {}));
+  onValue(ref(db, 'config/depoimentos'), s => desenharDepoimentos(s.val() || {}));
+  onValue(ref(db, 'config/cardapio'), s => desenharLista(s.val() || {}));
+}
+
+// ---------- Atendimento ----------
+$('btnAtend').onclick = () => salvar(set(ref(db, 'config/atendimento'), {
+  ativo: $('atendAtivo').checked,
+  mensagem: $('atendMsg').value.trim().slice(0, 300)
+}), 'Atendimento salvo!');
+
+// ---------- Aviso no topo ----------
+$('btnAviso').onclick = () => salvar(set(ref(db, 'config/aviso'), {
+  ativo: $('avAtivo').checked,
+  texto: $('avTexto').value.trim().slice(0, 200)
+}), 'Aviso salvo!');
+
+// ---------- Faixa dourada do topo ----------
+$('btnFaixa').onclick = () => salvar(set(ref(db, 'config/faixa'), {
+  ativa: $('faixaAtiva').checked,
+  texto: $('faixaTexto').value.trim().slice(0, 200)
+}), 'Faixa salva!');
+
+// ---------- Frete e desconto automático ----------
+$('btnRegras').onclick = () => {
+  const frete = parseFloat($('rFrete').value);
+  if (!(frete >= 0)) return msg('Informe o valor do frete grátis.', true);
+  salvar(set(ref(db, 'config/regras'), {
+    freteGratisMin: frete,
+    descontoPct: parseFloat($('rDescPct').value) || 0,
+    descontoMinimo: parseFloat($('rDescMin').value) || 0
+  }), 'Regras salvas!');
+};
+
+// ---------- Foto da confeiteira ----------
+$('btnConf').onclick = async () => {
+  const link = $('confLink').value.trim();
+  const arq = $('confFoto').files[0];
+  let imagem = '';
+  if (/^https:\/\//.test(link)) imagem = link;
+  else if (arq) {
+    try { imagem = await comprimirImagem(arq, 1000, 0.8); }
+    catch (e) { return msg('Não foi possível ler a imagem.', true); }
+  } else return msg('Escolha uma foto ou cole um link https://', true);
+  salvar(set(ref(db, 'config/confeiteira'), { imagem }), 'Foto da confeiteira salva!')
+    .then(() => { $('confFoto').value = ''; $('confLink').value = ''; });
+};
+$('btnConfPadrao').onclick = () => {
+  if (confirm('Voltar para a foto padrão do site?')) salvar(remove(ref(db, 'config/confeiteira')), 'Foto padrão restaurada.');
+};
+
+// ---------- Cupons ----------
+$('btnCupom').onclick = () => {
+  const cod = $('cCod').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const pct = parseFloat($('cPct').value);
+  if (cod.length < 3 || !(pct > 0 && pct <= 100)) return msg('Informe código (mín. 3 letras/números) e % entre 0 e 100.', true);
+  salvar(set(ref(db, 'config/cupons/' + cod), { pct, ativo: true, produto: $('cProd').value }), 'Cupom ' + cod + ' criado!')
+    .then(() => { $('cCod').value = ''; $('cPct').value = ''; });
+};
+function desenharCupons(dados) {
+  const box = $('listaCupons');
+  box.innerHTML = '';
+  const itens = Object.entries(dados);
+  if (!itens.length) box.textContent = 'Nenhum cupom criado.';
+  itens.forEach(([cod, c]) => {
+    const row = document.createElement('div');
+    row.className = 'item' + (c.ativo === false ? ' off' : '');
+    const info = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = cod;
+    const s = document.createElement('small');
+    s.textContent = c.pct + '% de desconto ' + (c.produto ? 'em ' + c.produto : 'em todos os produtos') + (c.ativo === false ? ' · pausado' : '');
+    info.append(b, s);
+    const acoes = document.createElement('div');
+    acoes.append(
+      botao(c.ativo === false ? 'Ativar' : 'Pausar', 'cinza', () =>
+        salvar(update(ref(db, 'config/cupons/' + cod), { ativo: c.ativo === false }), 'Atualizado!')),
+      botao('Excluir', 'perigo', () => {
+        if (confirm('Excluir o cupom ' + cod + '?')) salvar(remove(ref(db, 'config/cupons/' + cod)), 'Cupom excluído.');
+      })
+    );
+    row.append(info, acoes);
+    box.append(row);
+  });
+}
+
+// ---------- Promoção (banner) ----------
+$('btnPromo').onclick = () => {
+  const img = $('promoImg').value.trim();
+  const dados = {
+    ativa: $('promoAtiva').checked,
+    nomeProduto: $('promoNome').value.trim(),
+    preco: parseFloat($('promoPreco').value) || 0,
+    textoBotao: $('promoBotao').value.trim() || '🔥 Aproveitar promoção',
+    imagemUrl: /^https:\/\//.test(img) ? img : ''
+  };
+  if (dados.ativa && (!dados.nomeProduto || !dados.preco)) return msg('Para ativar, informe nome e preço.', true);
+  salvar(set(ref(db, 'config/promocao'), dados), 'Promoção salva!');
+};
+
+// ---------- Produtos ----------
+$('btnAddProd').onclick = async () => {
+  const nome = $('pNome').value.trim();
+  const preco = parseFloat($('pPreco').value);
+  const promo = parseFloat($('pPromo').value);
+  if (nome.length < 2 || !(preco > 0)) return msg('Informe nome e preço válidos.', true);
+  const sabores = $('pSabores').value.split(',').map(s => s.trim()).filter(Boolean);
+  const prod = { nome, preco, sabores, aPartir: $('pAPartir').checked, ativo: true, ordem: Date.now() };
+  const cq = parseInt($('pComboQtd').value);
+  if (cq > 0) { prod.comboQtd = cq; prod.selo = $('pSelo').checked; }
+  if ($('pQtdSabor').checked && sabores.length) prod.qtdPorSabor = true;
+  const pac = parsePacotes($('pPacotes').value);
+  if (pac.length) prod.pacotes = pac;
+  if (promo > 0 && promo < preco) prod.precoPromo = promo;
+  const linkFoto = $('pFotoLink').value.trim();
+  if (/^https:\/\//.test(linkFoto)) prod.imagem = linkFoto;
+  else if ($('pFoto').files[0]) {
+    try { prod.imagem = await comprimirImagem($('pFoto').files[0]); }
+    catch (e) { return msg('Não foi possível ler a imagem.', true); }
+  }
+  salvar(push(ref(db, 'config/cardapio'), prod), 'Produto adicionado!').then(() => {
+    $('pFoto').value = '';
+    $('pFotoLink').value = '';
+    $('pNome').value = ''; $('pPreco').value = ''; $('pPromo').value = '';
+    $('pSabores').value = ''; $('pAPartir').checked = false;
+    $('pComboQtd').value = ''; $('pSelo').checked = false; $('pPacotes').value = ''; $('pQtdSabor').checked = false;
+  });
+};
+
+function desenharLista(dados) {
+  const sel = $('cProd');
+  const antes = sel.value;
+  sel.innerHTML = '<option value="">Todos os produtos</option>';
+  Object.values(dados).forEach(p => { if (p.nome) { const o = document.createElement('option'); o.value = p.nome; o.textContent = p.nome; sel.append(o); } });
+  sel.value = antes;
+  const lista = $('lista');
+  lista.innerHTML = '';
+  const itens = Object.entries(dados).sort((a, b) => (a[1].ordem || 0) - (b[1].ordem || 0));
+  if (!itens.length) lista.textContent = 'Nenhum produto cadastrado.';
+  itens.forEach(([id, p]) => {
+    const row = document.createElement('div');
+    row.className = 'item' + (p.ativo === false ? ' off' : '');
+    const info = document.createElement('div');
+    const nomeEl = document.createElement('b'); nomeEl.textContent = p.nome;
+    const det = document.createElement('small');
+    const emPromo = p.precoPromo > 0 && p.precoPromo < p.preco;
+    det.textContent =
+      (p.aPartir ? 'A partir de ' : '') +
+      (emPromo ? dinheiro(p.precoPromo) + ' (de ' + dinheiro(p.preco) + ')' : dinheiro(p.preco)) +
+      (p.sabores && p.sabores.length ? ' · ' + p.sabores.join(', ') : '') +
+      (p.pacotes && p.pacotes.length ? ' · pacotes: ' + p.pacotes.map(x => x.qtd + ' un ' + dinheiro(x.preco)).join(', ') : '') +
+      (p.ativo === false ? ' · pausado' : '');
+    if (p.imagem) {
+      const im = document.createElement('img');
+      im.src = p.imagem;
+      im.style.cssText = 'width:56px;height:56px;object-fit:cover;border-radius:8px;float:right;margin-left:8px';
+      info.append(im);
+    }
+    info.append(nomeEl, det);
+    const r = ref(db, 'config/cardapio/' + id);
+    const acoes = document.createElement('div');
+    acoes.append(
+      botao(p.ativo === false ? 'Ativar' : 'Pausar', 'cinza', () =>
+        salvar(update(r, { ativo: p.ativo === false }), 'Atualizado!')),
+      botao('Preço', 'cinza', () => {
+        const v = parseFloat(prompt('Novo preço para ' + p.nome + ':', p.preco));
+        if (v > 0) salvar(update(r, { preco: v }), 'Preço atualizado!');
+      }),
+      botao('Link da foto', 'cinza', () => {
+        const l = prompt('Cole o link da foto (https://...). Deixe vazio para remover:', p.imagem && /^https:/.test(p.imagem) ? p.imagem : '');
+        if (l === null) return;
+        const t = l.trim();
+        if (t && !/^https:\/\//.test(t)) return msg('O link precisa começar com https://', true);
+        salvar(update(r, { imagem: t || null }), t ? 'Link salvo!' : 'Foto removida!');
+      }),
+      botao('Editar', 'cinza', () => {
+        const nome = prompt('Nome do produto:', p.nome);
+        if (nome === null) return;
+        const sab = prompt('Sabores separados por vírgula (vazio = sem sabores):', (p.sabores || []).join(', '));
+        if (sab === null) return;
+        const cq = prompt('Combo: nº de unidades (0 = não é combo):', p.comboQtd || 0);
+        if (cq === null) return;
+        const n = parseInt(cq) || 0;
+        const pacTxt = prompt('Pacotes (quantidade:preço, separados por vírgula). Ex: 10:9, 100:85. Deixe vazio para remover:', (p.pacotes || []).map(x => x.qtd + ':' + x.preco).join(', '));
+        if (pacTxt === null) return;
+        const pac = parsePacotes(pacTxt);
+        const qs = listaSep(sab).length ? confirm('O cliente escolhe a quantidade de cada sabor?') : false;
+        const selo = n > 0 ? confirm('Mostrar o selo "MAIS VENDIDO"?') : false;
+        salvar(update(r, { nome: nome.trim() || p.nome, sabores: listaSep(sab), comboQtd: n > 0 ? n : null, selo: n > 0 ? selo : null, pacotes: pac.length ? pac : null, qtdPorSabor: qs ? true : null }), 'Produto atualizado!');
+      }),
+      botao('Foto', 'cinza', () => escolherFoto(id)),
+      p.imagem ? botao('Tirar foto', 'perigo', () => salvar(update(r, { imagem: null }), 'Foto removida!')) : document.createTextNode(''),
+      botao('Promo', 'verde', () => {
+        const v = parseFloat(prompt('Preço promocional de ' + p.nome + ' (deixe vazio para remover):', p.precoPromo || ''));
+        if (isNaN(v)) return;
+        salvar(update(r, { precoPromo: v > 0 && v < p.preco ? v : null }), v > 0 ? 'Promoção aplicada!' : 'Promoção removida!');
+      }),
+      botao('Excluir', 'perigo', () => {
+        if (confirm('Excluir ' + p.nome + '?')) salvar(remove(r), 'Produto excluído.');
+      })
+    );
+    row.append(info, acoes);
+    lista.append(row);
+  });
+}
+
+// ---------- Adicionais do açaí ----------
+const listaSep = t => t.split(',').map(x => x.trim()).filter(Boolean);
+function desenharAdicionais(dados) {
+  const box = $('listaAdicionais');
+  box.innerHTML = '';
+  const grupos = Object.entries(dados).sort((a, b) => (a[1].ordem || 0) - (b[1].ordem || 0));
+  if (!grupos.length) box.textContent = 'Nenhum grupo cadastrado. O site usa a lista padrão.';
+  grupos.forEach(([id, g]) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.style.display = 'block';
+    const t = document.createElement('b'); t.textContent = g.titulo;
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = (Array.isArray(g.itens) ? g.itens : Object.values(g.itens || {})).join(', ');
+    inp.style.cssText = 'width:100%;padding:10px;margin:6px 0;border:1px solid #d7ccc8;border-radius:8px;box-sizing:border-box';
+    const acoes = document.createElement('div');
+    acoes.append(
+      botao('Salvar', 'verde', () => salvar(update(ref(db, 'config/adicionais/' + id), { itens: listaSep(inp.value) }), 'Grupo salvo!')),
+      botao('Excluir grupo', 'perigo', () => {
+        if (confirm('Excluir o grupo ' + g.titulo + '?')) salvar(remove(ref(db, 'config/adicionais/' + id)), 'Grupo excluído.');
+      })
+    );
+    row.append(t, inp, acoes);
+    box.append(row);
+  });
+}
+$('btnGrupo').onclick = () => {
+  const titulo = $('gTitulo').value.trim();
+  const itens = listaSep($('gItens').value);
+  if (!titulo || !itens.length) return msg('Informe o nome do grupo e pelo menos um item.', true);
+  salvar(push(ref(db, 'config/adicionais'), { titulo, itens, ordem: Date.now() }), 'Grupo adicionado!')
+    .then(() => { $('gTitulo').value = ''; $('gItens').value = ''; });
+};
+const ADICIONAIS_PADRAO = [
+  { titulo: '🍌 Frutas', itens: ['Banana', 'Manga', 'Uva verde', 'Morango'] },
+  { titulo: '🍯 Complementos', itens: ['Granola', 'Leite em pó', 'Leite condensado', 'Granulado', 'Suspiro (merengue)', 'Mel', 'Sucrilhos', 'Paçoca'] },
+  { titulo: '🍫 Cremes', itens: ['Creme de Alpino', 'Creme de Ninho', 'Brigadeiro'] }
+];
+$('btnSeedAd').onclick = () => {
+  if (!confirm('Substitui todos os grupos de adicionais pela lista padrão. Continuar?')) return;
+  const obj = {};
+  ADICIONAIS_PADRAO.forEach((g, i) => { obj['g' + (i + 1)] = { ...g, ordem: i + 1 }; });
+  salvar(set(ref(db, 'config/adicionais'), obj), 'Adicionais importados!');
+};
+
+// ---------- Fotos dos produtos ----------
+function comprimirImagem(file, max = 400, qual = 0.6) {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', qual));
+      };
+      img.onerror = reject;
+      img.src = leitor.result;
+    };
+    leitor.onerror = reject;
+    leitor.readAsDataURL(file);
+  });
+}
+const inputFoto = document.createElement('input');
+inputFoto.type = 'file';
+inputFoto.accept = 'image/*';
+inputFoto.style.display = 'none';
+document.body.append(inputFoto);
+let fotoAlvo = null;
+function escolherFoto(id) { fotoAlvo = id; inputFoto.value = ''; inputFoto.click(); }
+inputFoto.onchange = async () => {
+  const f = inputFoto.files[0];
+  if (!f || !fotoAlvo) return;
+  try {
+    const img = await comprimirImagem(f);
+    salvar(update(ref(db, 'config/cardapio/' + fotoAlvo), { imagem: img }), 'Foto salva!');
+  } catch (e) { msg('Não foi possível ler a imagem.', true); }
+};
+
+// ---------- Pacotes (quantidade e preço do pacote) ----------
+function parsePacotes(t) {
+  return t.split(',').map(x => x.trim()).filter(Boolean).map(x => {
+    const [q, pr] = x.split(':').map(v => (v || '').trim());
+    return { qtd: parseInt(q), preco: parseFloat((pr || '').replace(',', '.')) };
+  }).filter(x => x.qtd > 0 && x.preco > 0);
+}
+
+// ---------- Horário de atendimento ----------
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+function desenharHorarios(dados) {
+  const box = $('listaHorarios');
+  box.innerHTML = '';
+  DIAS.forEach((nomeDia, i) => {
+    const h = { abre: '08:00', fecha: '17:00', ativo: true, ...(dados[i] || {}) };
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.dataset.dia = i;
+    const lab = document.createElement('b'); lab.textContent = nomeDia; lab.style.minWidth = '80px';
+    const ck = document.createElement('input'); ck.type = 'checkbox'; ck.className = 'hAtivo'; ck.checked = h.ativo !== false;
+    const ab = document.createElement('input'); ab.type = 'time'; ab.className = 'hAbre'; ab.value = h.abre;
+    const fe = document.createElement('input'); fe.type = 'time'; fe.className = 'hFecha'; fe.value = h.fecha;
+    row.append(lab, ck, ab, fe);
+    box.append(row);
+  });
+}
+$('btnHorarios').onclick = () => {
+  const obj = {};
+  document.querySelectorAll('#listaHorarios .item').forEach(row => {
+    obj[row.dataset.dia] = {
+      ativo: row.querySelector('.hAtivo').checked,
+      abre: row.querySelector('.hAbre').value || '08:00',
+      fecha: row.querySelector('.hFecha').value || '17:00'
+    };
+  });
+  salvar(set(ref(db, 'config/horarios'), obj), 'Horários salvos!');
+};
+
+// ---------- Comentários de clientes ----------
+function desenharDepoimentos(dados) {
+  const box = $('listaDepo');
+  box.innerHTML = '';
+  const itens = Object.entries(dados);
+  if (!itens.length) box.textContent = 'Nenhum comentário cadastrado.';
+  itens.forEach(([id, d]) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    const info = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = d.nome || 'Cliente';
+    const s = document.createElement('small'); s.textContent = d.texto ? '“' + d.texto + '”' : '(print)';
+    info.append(b, s);
+    if (d.imagem) {
+      const im = document.createElement('img');
+      im.src = d.imagem;
+      im.style.cssText = 'width:80px;height:auto;border-radius:6px;float:right;margin-left:8px';
+      info.append(im);
+    }
+    row.append(info, botao('Excluir', 'perigo', () => {
+      if (confirm('Excluir este comentário?')) salvar(remove(ref(db, 'config/depoimentos/' + id)), 'Comentário excluído.');
+    }));
+    box.append(row);
+  });
+}
+$('btnDepo').onclick = async () => {
+  const nome = $('dNome').value.trim();
+  const texto = $('dTexto').value.trim();
+  const arq = $('dFoto').files[0];
+  if (!nome) return msg('Informe o nome do cliente.', true);
+  if (!arq && texto.length < 5) return msg('Escreva o comentário ou envie o print.', true);
+  const dep = { nome: nome.slice(0, 40), ordem: Date.now() };
+  if (texto) dep.texto = texto.slice(0, 240);
+  if (arq) {
+    try { dep.imagem = await comprimirImagem(arq, 900, 0.75); }
+    catch (e) { return msg('Não foi possível ler a imagem.', true); }
+  }
+  salvar(push(ref(db, 'config/depoimentos'), dep), 'Comentário adicionado!')
+    .then(() => { $('dNome').value = ''; $('dTexto').value = ''; $('dFoto').value = ''; });
+};
+
+// ---------- Importar cardápio atual ----------
+const SEED = [
+  { nome: 'Torta de bolacha no pote', preco: 10, sabores: ['Nata e Ninho', 'Doce de leite com chocolate amargo', 'Bombom'], ordem: 1 },
+  { nome: 'Torta de Bolacha Grande 1 kg', preco: 55, ordem: 2 },
+  { nome: 'Bolo grande', preco: 35, sabores: ['Chocolate', 'Beijinhos e Brigadeiro', 'Cenoura com brigadeiro', 'Chocolate amargo', 'Doce de leite'], ordem: 3 },
+  { nome: 'Bolo no pote', preco: 10, sabores: ['Beijinho', 'Coco', 'Doce de leite', 'Brigadeiro', 'Cenoura com brigadeiro'], ordem: 4 },
+  { nome: 'Torta grande (A partir de 1 kg)', preco: 60, aPartir: true, ordem: 5 },
+  { nome: 'Bolo no Pote com Pudim', preco: 14, ordem: 6 },
+  { nome: 'Bolo de Stikadinho no Pote', preco: 12, ordem: 7 }
+];
+$('btnSeed').onclick = () => {
+  if (!confirm('Isso substitui TODO o cardápio no banco pelos produtos atuais do site. Continuar?')) return;
+  const obj = {};
+  SEED.forEach((p, i) => { obj['p' + (i + 1)] = { ativo: true, ...p }; });
+  salvar(set(ref(db, 'config/cardapio'), obj), 'Cardápio importado!');
+};
+</script>
+</body>
+</html>
